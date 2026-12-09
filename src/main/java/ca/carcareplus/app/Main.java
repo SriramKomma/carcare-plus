@@ -158,10 +158,10 @@ public class Main {
         System.out.println(hosted ? "CarCare+ is running (hosted) on port " + port : "CarCare+ is running at " + server.url());
         if (hosted) {
             System.out.println(demoKey == null || demoKey.isBlank()
-                    ? "  Live dispatch demo is OFF: set " + DEMO_KEY_VARIABLE + " to turn it on."
-                    : "  Live dispatch demo: <your address>/live-demo?key=<" + DEMO_KEY_VARIABLE + ">");
+                    ? "  Repairer requests are OFF: set " + DEMO_KEY_VARIABLE + " to turn them on."
+                    : "  Repairer requests: <your address>/repair?key=<" + DEMO_KEY_VARIABLE + ">");
         }
-        System.out.println((hosted ? "  " : "Live dispatch demo: " + server.url() + "live-demo  ")
+        System.out.println((hosted ? "  " : "Request a repairer: " + server.url() + "repair  ")
                 + "(SMS: " + server.smsDescription() + ")");
         System.out.println("  Repairers from " + WebServer.repairersFile()
                 + (WebServer.repairersFile().equals(WebServer.REPAIRERS_FILE) ? "" : " (made-up numbers: copy it to "

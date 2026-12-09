@@ -56,6 +56,20 @@ class WebServerTest {
     }
 
     @Test
+    void liveScrapeNeedsShopsAndNeverVisitsAnAddressTheRequestChose() throws Exception {
+        assertEquals(400, get("/api/scrape").statusCode());
+        assertEquals(405, send(HttpRequest.newBuilder(java.net.URI.create(server.url() + "api/scrape?urls=x"))
+                .POST(HttpRequest.BodyPublishers.noBody()).build()).statusCode());
+
+        // Not one of our shops: the plan is empty and nothing is fetched
+        HttpResponse<String> response = get("/api/scrape?urls=https%3A%2F%2Fevil.example%2F");
+        assertEquals(200, response.statusCode());
+        assertTrue(response.headers().firstValue("Content-Type").orElse("").startsWith("application/x-ndjson"));
+        assertEquals(List.of("{\"type\":\"plan\",\"shops\":[]}", "{\"type\":\"end\"}"),
+                response.body().lines().toList());
+    }
+
+    @Test
     void servesThePage() throws Exception {
         HttpResponse<String> response = get("/");
         assertEquals(200, response.statusCode());
@@ -172,11 +186,12 @@ class WebServerTest {
     }
 
     @Test
-    void servesTheLiveDemoPage() throws Exception {
-        HttpResponse<String> response = get("/live-demo");
+    void servesTheRepairRequestPage() throws Exception {
+        HttpResponse<String> response = get("/repair");
         assertEquals(200, response.statusCode());
-        assertTrue(response.body().contains("<title>CarCare+ Live dispatch</title>"));
-        assertTrue(get("/").body().contains("href=\"/live-demo\""), "the main page links to it");
+        assertTrue(response.body().contains("<title>CarCare+ Request a repairer</title>"));
+        assertEquals(response.body(), get("/live-demo").body(), "the old address still works");
+        assertTrue(get("/").body().contains("href=\"/repair\""), "the main page links to it");
     }
 
     @Test

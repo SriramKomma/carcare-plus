@@ -186,11 +186,6 @@
   .fact.status.closed { background: var(--danger-soft); color: var(--danger); }
   .fact.status.unknown { background: var(--surface-2); color: var(--muted); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  details.why { margin-top: 12px; font-size: 13px; }
-  details.why summary { cursor: pointer; color: var(--muted); font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
-  details.why summary::-webkit-details-marker { display: none; }
-  details.why summary::before { content: "›"; display: inline-block; transition: transform .2s var(--ease); font-size: 16px; line-height: 1; }
-  details.why[open] summary::before { transform: rotate(90deg); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .chip { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
   .chip.bonus { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
@@ -414,14 +409,8 @@
   .near-chip .icon-btn { transition: background .15s, transform .2s var(--ease); }
   .near-chip .icon-btn:hover { transform: rotate(90deg); }
   /* ------------------------------------------------ landing area */
-  .search-card { position: relative; overflow: hidden;
-                 background: radial-gradient(600px 220px at 100% 0%, #eef4ff 0%, rgba(238, 244, 255, 0) 70%),
-                             radial-gradient(400px 200px at 0% 100%, #f0fdf4 0%, rgba(240, 253, 244, 0) 70%), var(--surface); }
-  .eyebrow { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-             color: var(--primary); background: var(--primary-soft); border: 1px solid var(--primary-line);
-             padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
-  .search-card h2 { margin-bottom: 6px; font-size: 28px; }
-  .search-card .sub { margin: 0 0 20px; color: var(--muted); max-width: 640px; }
+  .search-card { position: relative; background: var(--surface); }
+  .search-card h2 { margin-bottom: 16px; font-size: 24px; }
   .q-big:hover > input:not(:focus) { box-shadow: 0 0 0 4px rgba(37, 99, 235, .06); }
   .sec-title { font-size: 15px; font-weight: 600; margin: 30px 2px 12px; color: var(--text); }
 
@@ -523,6 +512,32 @@
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
   @keyframes ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
+  /* collapsible sections (Live nearby: hours, reviews) */
+  details.why { margin-top: 12px; font-size: 13px; }
+  details.why summary { cursor: pointer; color: var(--muted); font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+  details.why summary::-webkit-details-marker { display: none; }
+  details.why summary::before { content: "›"; display: inline-block; transition: transform .2s var(--ease); font-size: 16px; line-height: 1; }
+  details.why[open] summary::before { transform: rotate(90deg); }
+  /* live scraping of shop websites, shown before the results */
+  .scrape { padding: 18px 18px 8px; margin-bottom: 14px; }
+  .scrape-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .scrape-head .badge { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none;
+                        background: var(--primary-soft); color: var(--primary); }
+  .scrape-head h3 { margin: 0; font-size: 16px; }
+  .scrape-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .scrape-head .btn { margin-left: auto; width: auto; flex: none; }
+  .scrape-shop { border-top: 1px solid var(--line); padding: 10px 0; }
+  .ss-top { display: flex; gap: 8px; align-items: center; font-size: 14px; flex-wrap: wrap; }
+  .ss-top .host { color: var(--muted); font-size: 12.5px; }
+  .ss-state { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  .ss-state.ok { color: var(--ok); } .ss-state.none { color: var(--warn); } .ss-state.run { color: var(--primary); }
+  .ss-log { margin: 6px 0 0 4px; padding: 0 0 0 14px; border-left: 2px solid var(--line); list-style: none;
+            font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); }
+  .ss-log li { animation: ssIn .25s var(--ease); overflow-wrap: anywhere; }
+  .ss-log li b { color: var(--text); font-weight: 600; }
+  .ss-log .t { color: var(--line-strong); margin-right: 6px; }
+  @keyframes ssIn { from { opacity: 0; transform: translateX(-4px); } }
+  .tag.live { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 </style>
 </head>
 <body>
@@ -576,12 +591,12 @@
 <rect x="11" y="28.6" width="4.2" height="3.4" rx="1.2" fill="#fff"/><rect x="24.8" y="28.6" width="4.2" height="3.4" rx="1.2" fill="#fff"/>
 <g class="logo-plus"><circle cx="31" cy="10" r="6.2" fill="#22c55e" stroke="#fff" stroke-width="2"/>
 <path d="M31 7.2v5.6M28.2 10h5.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></g></svg></div>
-      <div><h1>CarCare<span class="plus">+</span></h1><small>Find real repair shops and EV chargers in Ontario</small></div>
+      <div><h1>CarCare<span class="plus">+</span></h1></div>
     </div>
     <nav class="tabs" role="tablist" id="tabs">
       <button role="tab" aria-selected="true" data-tab="search"><svg class="icon sm"><use href="#i-search"/></svg>Find help</button>
       <button role="tab" aria-selected="false" data-tab="live" id="liveTab" hidden><svg class="icon sm"><use href="#i-live"/></svg>Live nearby</button>
-      <a class="tab-link" href="/live-demo" target="_blank" rel="noopener" title="First-come, first-served repairer dispatch (opens a new window)"><svg class="icon sm"><use href="#i-truck"/></svg>Live demo</a>
+      <a class="tab-link" href="/repair" title="Send one request to several repairers; the first to accept gets the job"><svg class="icon sm"><use href="#i-truck"/></svg>Request a repairer</a>
     </nav>
   </div>
 </header>
@@ -592,9 +607,7 @@
   <!-- =============================================================== Find help -->
   <section data-panel="search">
     <div class="card search-card">
-      <span class="eyebrow">Roadside help for Ontario drivers</span>
       <h2>What's wrong with your car?</h2>
-      <p class="sub">Pick the problem from the list. CarCare+ works out which service you need and finds the nearest shops that can fix it.</p>
       <div class="ask">
         <div class="field q-big">
           <svg class="icon"><use href="#i-wrench"/></svg>
@@ -602,7 +615,7 @@
         </div>
         <div class="field details-field">
           <svg class="icon"><use href="#i-msg"/></svg>
-          <input id="q" autocomplete="off" aria-label="Add details (optional)" placeholder="Add details (optional), e.g. it started this morning" role="combobox" aria-expanded="false" aria-controls="qList" aria-autocomplete="list" maxlength="300">
+          <input id="q" autocomplete="off" aria-label="Add details (optional)" placeholder="Add details (optional)" role="combobox" aria-expanded="false" aria-controls="qList" aria-autocomplete="list" maxlength="300">
           <ul class="ac-list" id="qList" role="listbox" hidden></ul>
         </div>
         <button type="button" class="btn primary" id="searchBtn"><svg class="icon"><use href="#i-search"/></svg>Find shops</button>
@@ -613,18 +626,18 @@
         </div>
         <div class="field city">
           <svg class="icon"><use href="#i-pin"/></svg>
-          <input id="location" list="cityList" autocomplete="off" aria-label="City or postal code" placeholder="or type a city / postal code">
+          <input id="location" list="cityList" autocomplete="off" aria-label="City or postal code" placeholder="City or postal code">
           <datalist id="cityList"></datalist>
         </div>
       </div>
       <div class="urgency">
         <button type="button" class="u-btn u-priority" id="priorityBtn">
           <span class="u-icon"><svg class="icon"><use href="#i-phone"/></svg></span>
-          <span class="u-text"><b>Priority</b><small>One tap contacts the nearest top shop now</small></span>
+          <span class="u-text"><b>Priority</b><small>Call the nearest shop now</small></span>
         </button>
         <button type="button" class="u-btn u-nonpriority" id="nonPriorityBtn">
           <span class="u-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
-          <span class="u-text"><b>Non-priority</b><small>A repairer within 2 days, not now</small></span>
+          <span class="u-text"><b>Non-priority</b><small>Book a visit within 2 days</small></span>
         </button>
       </div>
     </div>
@@ -677,12 +690,6 @@
   <div class="pri-box" role="dialog" aria-modal="true" aria-labelledby="priorityTitle" id="priorityBox"></div>
 </div>
 
-<footer>
-  <div class="wrap">
-    <span>CarCare+ · COMP 8547 course project · <span class="site-info" id="siteInfo"></span></span>
-    <span id="credits">Map tiles and shop data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · Guides: Natural Resources Canada (non-commercial reproduction)</span>
-  </div>
-</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -745,15 +752,13 @@ document.querySelectorAll("#tabs button").forEach((btn) => btn.addEventListener(
 let stats = null;
 api("stats").then((s) => {
   stats = s;
-  $("siteInfo").textContent = `${s.pages.toLocaleString()} places and pages · ${s.words.toLocaleString()} words indexed`
-    + (s.osmPages > 0 ? "" : " · test pages only");
   $("liveTab").hidden = !s.liveEnabled;   // without a Google key the tab could only show setup steps
   if (s.realPages === 0) {
     $("dataNotice").innerHTML = `<div class="notice warn">${icon("alert")}<div><b>No real shop data loaded yet.</b>
       The results below come from 6 invented test pages. To load real Ontario shops, stop the server and run
       <code>mvn -q compile exec:java -Dexec.args="osm"</code> then <code>-Dexec.args="parse"</code>, then start the web page again.</div></div>`;
   }
-}).catch((e) => { $("siteInfo").textContent = e.message; });
+}).catch(() => { /* the search itself shows any server problem */ });
 
 api("cities").then((cities) => {
   $("cityList").innerHTML = cities.map((c) => `<option value="${esc(c.city)}">${c.pages} place${c.pages === 1 ? "" : "s"}</option>`).join("");
@@ -806,6 +811,8 @@ $("llocation").addEventListener("input", () => { if (nearState.live && $("llocat
 // "Something else" turns the details box into the description, like typing used to.
 let problems = [];
 const OTHER = "other";
+/** The problems in the drop-down, in this order (their text in query/CommonProblems.java). */
+const MAIN_PROBLEMS = ["won't start", "flat tire", "squealing brakes", "check engine light", "overheating", "broke down need tow"];
 async function loadProblems() {
   const keep = $("problem").value;
   try {
@@ -820,14 +827,11 @@ async function loadProblems() {
     return;
   }
   {
-    // "Common problems" first (most frequent first), then every problem by group
-    const common = problems.filter((p) => p.commonRank >= 0).sort((a, b) => a.commonRank - b.commonRank);
-    const groups = new Map(common.length ? [["Common problems", common]] : []);
-    problems.forEach((p) => { if (!groups.has(p.group)) groups.set(p.group, []); groups.get(p.group).push(p); });
+    // Only the main problems; anything else is described in the driver's own words
+    const main = MAIN_PROBLEMS.map((text) => problems.find((p) => p.text === text)).filter(Boolean);
     $("problem").innerHTML = `<option value="">Choose a problem…</option>`
-      + [...groups].map(([group, list]) => `<optgroup label="${esc(group)}">`
-          + list.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("") + `</optgroup>`).join("")
-      + `<optgroup label="Not in the list"><option value="${OTHER}">Something else (describe it below)</option></optgroup>`;
+      + main.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("")
+      + `<option value="${OTHER}">Something else (describe it)</option>`;
     if ([...$("problem").options].some((o) => o.value === keep)) $("problem").value = keep;
     problemChanged();
   }
@@ -849,8 +853,8 @@ function detailsText() { return $("q").value.trim(); }
 function problemQuery() { return pickedProblem()?.text || detailsText(); }
 function problemChanged() {
   const describe = $("problem").value === OTHER;
-  $("q").placeholder = describe ? "Describe the problem, e.g. a humming noise from the back"
-                                : "Add details (optional), e.g. it started this morning";
+  $("q").placeholder = describe ? "Describe the problem"
+                                : "Add details (optional)";
   $("q").setAttribute("aria-label", describe ? "Describe the problem" : "Add details (optional)");
 }
 $("problem").addEventListener("change", () => {
@@ -895,6 +899,8 @@ async function runSearch(queryOverride) {
   try {
     const r = await api("search", params, searchAbort.signal);
     if (mySeq !== searchSeq) return;
+    await liveScrape(r, mySeq);       // visit the shops' own websites while the driver watches
+    if (mySeq !== searchSeq) return;
     lastSearch = r;
     renderResults(r);
     // On a phone the results are below the form: bring them into view
@@ -909,6 +915,125 @@ async function runSearch(queryOverride) {
   }
 }
 
+// ============================================ live scraping of the shops' websites
+// After a search, the server visits the OWN websites of up to 5 shops found (robots.txt
+// obeyed, 3 s between requests) and streams every step; the results are shown after.
+// What a website gave is remembered for a while, so re-sorting does not visit again.
+const liveFound = new Map();            // shop url -> { at, event }
+const LIVE_KEEP_MS = 10 * 60 * 1000;
+
+function applyLive(x, ev) {
+  x.phones = ev.phones; x.emails = ev.emails;
+  if (ev.newPhones.length || ev.newEmails.length) { x.contactSource = ev.source; x.liveNew = ev.newPhones.length + ev.newEmails.length; }
+}
+
+function hostName(u) { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).host.replace(/^www\./, ""); } catch (e) { return u; } }
+
+async function liveScrape(r, mySeq) {
+  r.live = null;
+  const now = Date.now();
+  for (const x of r.results) {
+    const kept = liveFound.get(x.url);
+    if (kept && now - kept.at < LIVE_KEEP_MS) applyLive(x, kept.event);
+  }
+  for (const [url, kept] of liveFound) if (now - kept.at >= LIVE_KEEP_MS) liveFound.delete(url);
+  const urls = r.results.filter((x) => x.website && !liveFound.has(x.url)).map((x) => x.url);
+  if (!urls.length) return;
+
+  const ctl = new AbortController();
+  searchAbort.signal.addEventListener("abort", () => ctl.abort());
+  const started = performance.now();
+  const secs = () => ((performance.now() - started) / 1000).toFixed(1).padStart(4, " ") + "s";
+  $("resultsArea").hidden = true;
+  $("resultsArea").classList.remove("loading");
+  $("searchStatus").innerHTML = `<div class="card scrape" id="scrapePanel">
+      <div class="scrape-head"><div class="badge">${icon("loader", "spin")}</div>
+        <div><h3 id="scrapeTitle">Checking shop websites…</h3>
+          <p>Getting the latest phone and email from each shop's own website.</p></div>
+        <button type="button" class="btn ghost small" id="skipScrape">Show results now</button></div>
+      <div id="scrapeList"><ol class="ss-log"><li><span class="t">${secs()}</span>Asking the server to start…</li></ol></div></div>`;
+  $("skipScrape").addEventListener("click", () => ctl.abort());
+  const rows = new Map();
+  let checked = 0, gotNew = 0;
+
+  function row(url) { return rows.get(url); }
+  function log(url, html) {
+    const el = row(url)?.querySelector(".ss-log");
+    if (el) el.insertAdjacentHTML("beforeend", `<li><span class="t">${secs()}</span>${html}</li>`);
+  }
+  function state(url, cls, html) {
+    const el = row(url)?.querySelector(".ss-state");
+    if (el) { el.className = "ss-state " + cls; el.innerHTML = html; }
+  }
+  function handle(ev) {
+    if (ev.type === "plan") {
+      $("scrapeList").innerHTML = ev.shops.map((s) => `<div class="scrape-shop" data-url="${esc(s.url)}">
+          <div class="ss-top">${icon("globe", "sm")}<b>${esc(s.title)}</b><span class="host">${esc(hostName(s.website))}</span>
+            <span class="ss-state ${s.visit ? "run" : "none"}">${s.visit ? icon("loader", "sm spin") + "Starting" : "Skipped"}</span></div>
+          <ol class="ss-log">${s.visit ? "" : `<li>${esc(s.reason)}</li>`}</ol></div>`).join("")
+        || `<p class="muted small">None of these shops lists its own website.</p>`;
+      $("scrapeList").querySelectorAll(".scrape-shop").forEach((el) => rows.set(el.dataset.url, el));
+    } else if (ev.type === "step") {
+      state(ev.url, "run", icon("loader", "sm spin") + "Working");
+      log(ev.url, esc(ev.text));
+    } else if (ev.type === "done") {
+      checked++;
+      const x = r.results.find((item) => item.url === ev.url);
+      liveFound.set(ev.url, { at: Date.now(), event: ev });
+      if (x) applyLive(x, ev);
+      const fresh = [...ev.newPhones, ...ev.newEmails];
+      if (fresh.length) gotNew++;
+      if (ev.found) {
+        log(ev.url, fresh.length ? `New: <b>${fresh.map(esc).join("</b>, <b>")}</b>` : "Same details CarCare+ already had");
+        state(ev.url, "ok", icon("check", "sm") + (fresh.length ? fresh.length + " new" : "Up to date"));
+      } else {
+        log(ev.url, esc(ev.note || "Nothing found"));
+        state(ev.url, "none", icon("x", "sm") + "Nothing found");
+      }
+    }
+  }
+
+  let stopped = false;
+  try {
+    const response = await fetch("/api/scrape?" + new URLSearchParams({ urls: urls.join(" ") }), { signal: ctl.signal });
+    if (!response.ok) {
+      let body = {}; try { body = await response.json(); } catch (e) { /* not JSON */ }
+      r.live = { error: body.error || "The live check is not available right now." };
+      return;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let nl;
+      while ((nl = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, nl); buffer = buffer.slice(nl + 1);
+        if (line.trim()) handle(JSON.parse(line));
+      }
+    }
+  } catch (e) {
+    if (e.name !== "AbortError") { r.live = { error: "The live check stopped: " + e.message }; return; }
+    stopped = true;
+  }
+  if (mySeq !== searchSeq) return;
+  r.live = { checked, gotNew, stopped };
+  if (!stopped && rows.size) {
+    $("scrapeTitle").textContent = "Done – showing results";
+    $("scrapePanel").querySelector(".badge").innerHTML = icon("check");
+    $("skipScrape").remove();
+    await new Promise((done) => setTimeout(done, 1200));   // a moment to read the last lines
+  }
+}
+
+function liveSummaryHtml(r) {
+  if (!r.live) return "";
+  if (!r.live.gotNew) return "";
+  return `<div class="notice info">${icon("live")}<span>${r.live.gotNew} shop${r.live.gotNew === 1 ? "" : "s"} had newer contact details on their website (marked <b>Updated</b>).</span></div>`;
+}
+
 /** Shows a message instead of results (no results, error). */
 function showState(html) {
   $("searchStatus").innerHTML = html;
@@ -916,7 +1041,7 @@ function showState(html) {
 }
 
 function problemHtml(r) {
-  if (!r.problem) return "";
+  if (!r.problem || $("problem").value !== OTHER) return "";   // a problem picked from the list needs no echo
   const p = r.problem;
   const alts = p.alternatives.map((a) => `<button type="button" class="example" data-cat="${esc(a.category)}">${esc(a.label)}</button>`).join("");
   return `<div class="problem">${icon("check")}<div>Looks like: <b>${esc(p.label)}</b></div>
@@ -939,7 +1064,7 @@ function renderResults(r) {
     showState(stateHtml("", "info", "Try more specific words", "Your search only has very common words (like \"the\" or \"and\")."));
     return;
   }
-  let notices = problemHtml(r);
+  let notices = liveSummaryHtml(r) + problemHtml(r);
   const sugg = Object.entries(r.suggestions || {});
   if (sugg.length) {
     notices += `<div class="notice info">${icon("spell")}<div>Did you mean: ${sugg.map(([w, s]) => `<b>${esc(w)}</b> → ${s.map(esc).join(", ")}`).join("; ")}?
@@ -968,7 +1093,7 @@ function renderResults(r) {
   const hasPoints = r.results.some((x) => x.lat !== undefined);
   const noun = r.problem?.category === "EV_CHARGING" || chosenCategory === "EV_CHARGING" ? "charging station" : "place";
   $("resultsHead").innerHTML = `
-      <h3>${urgency === "later" ? `Shops that can fix it within 2 days <span class="h-note">${r.near ? `up to ${r.near.radiusKm} km away` : where} · best match first</span>`
+      <h3>${urgency === "later" ? `Shops that can fix it within 2 days <span class="h-note">${r.near ? `up to ${r.near.radiusKm} km away` : where} </span>`
             : `${r.results.length}${r.moreResults ? "+" : ""} ${noun}${r.results.length === 1 ? "" : "s"} ${where}${r.openNowOnly ? ", open now" : ""}`}</h3>
       <span class="spacer"></span>
       ${r.near ? `<div class="field" style="width:170px"><select id="sortSel" aria-label="Sort results" style="height:36px">
@@ -998,10 +1123,6 @@ function renderResults(r) {
       panel.hidden = !panel.hidden;
       e.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
       e.currentTarget.querySelector("span").textContent = panel.hidden ? "More" : "Less";
-    });
-    card.querySelector(".copy-btn").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(contactText(x)); toast("Contact details copied."); }
-      catch { toast("Could not copy. Select the details and copy them by hand."); }
     });
     card.addEventListener("mouseenter", () => highlight(Number(card.dataset.rank), false));
     card.querySelector(".show-map")?.addEventListener("click", () => {
@@ -1033,10 +1154,6 @@ function mailtoHref(email, x) {
     .filter((line, i, all) => line !== "" || all[i - 1] !== "").join("\n");
   return `mailto:${email}?subject=${encodeURIComponent("Car problem: " + (r.problem ? r.problem.label : problem || "service request"))}&body=${encodeURIComponent(body)}`;
 }
-function contactText(x) {
-  return [x.title, [x.address, x.city].filter(Boolean).join(", "), ...x.phones, ...x.emails, safeUrl(x.website)]
-    .filter(Boolean).join("\n");
-}
 
 /**
  * One shop, kept simple: name, distance, address, open/closed, and the two things a
@@ -1048,6 +1165,10 @@ function resultCard(x, i) {
   const place = [x.address, x.city].filter(Boolean).join(", ");
   const av = x.availability || { state: "UNKNOWN", label: "Hours unknown – call ahead" };
   const avClass = { OPEN: "open", CLOSING_SOON: "soon", CLOSED: "closed", UNKNOWN: "unknown" }[av.state];
+  // Open/closed only when the hours are known; "hours unknown" on most cards was just noise
+  const status = (av.state === "UNKNOWN" ? "" : `<div class="fact status ${avClass}">${icon("clock", "sm")}<span>${esc(av.label)}</span></div>`)
+    + (x.testFixture ? `<span class="tag fixture">${icon("alert", "sm")}Test page</span>` : "")
+    + (x.liveNew ? `<span class="tag live">${icon("live", "sm")}Updated</span>` : "");
 
   const actions = [];
   const later = urgency === "later";
@@ -1061,8 +1182,7 @@ function resultCard(x, i) {
     <div class="r-top"><div class="rank">${x.rank}</div>
       <div class="r-title"><h4>${esc(x.title)}</h4>${place ? `<div class="r-place">${esc(place)}</div>` : ""}</div>
       ${x.distanceKm !== undefined ? `<div class="dist">${km(x.distanceKm)}</div>` : ""}</div>
-    <div class="r-status"><div class="fact status ${avClass}">${icon("clock", "sm")}<span>${esc(av.label)}</span></div>
-      ${x.testFixture ? `<span class="tag fixture">${icon("alert", "sm")}Test page</span>` : ""}</div>
+    ${status ? `<div class="r-status">${status}</div>` : ""}
     ${later && (x.next2Days || []).length ? `<div class="next2">${icon("calendar", "sm")}<span>Open: ${
         x.next2Days.slice(0, 2).map(esc).join(" · ") + (x.next2Days.length > 2 ? " …" : "")}</span></div>` : ""}
     <div class="actions">${actions.join("")}</div>
@@ -1192,7 +1312,7 @@ function showVisitDone(body, v) {
       <div class="lbl">Last step: send it to the shop so they can confirm</div>
       <div class="row-inline">${sendButtons(v)}</div>
       <details class="v-msg"><summary>See the message</summary><pre>${esc(v.message)}</pre></details>
-      <div class="who">CarCare+ saved your request. It does not contact the shop for you: the message goes from your own email or phone.</div>
+      <div class="who">Request saved. Send the message to the shop from your phone or email.</div>
     </div>`;
   bindCopy(body, v);
   body.querySelector(".v-done-head").scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -1291,7 +1411,7 @@ function renderPriority(r) {
         ${others.map((s) => `<div class="pri-alt"><div><b>${esc(s.title)}</b><div class="pri-meta">${line(s)}</div></div>
           <a class="btn ghost small" href="${esc(telHref(s.phone))}">${icon("phone", "sm")}Call</a></div>`).join("")}` : ""}
       ${share}
-      <div class="who">Calls go from your own phone. CarCare+ does not send anything for you.</div>`));
+`));
   }
   bindPriorityClose();
   $("priorityBox").querySelector(".pri-copy")?.addEventListener("click", async () => {
@@ -1316,24 +1436,18 @@ function detailsHtml(x) {
   x.emails.forEach((m) => buttons.push(`<a class="btn ghost small" href="${esc(mailtoHref(m, x))}">${icon("mail", "sm")}${esc(m)}</a>`));
   if (safeUrl(x.website)) buttons.push(`<a class="btn ghost small" target="_blank" rel="noopener" href="${esc(safeUrl(x.website))}">${icon("globe", "sm")}Website</a>`);
   if (x.lat !== undefined) buttons.push(`<button type="button" class="btn ghost small show-map">${icon("map", "sm")}Show on map</button>`);
-  buttons.push(`<button type="button" class="btn ghost small copy-btn">${icon("file", "sm")}Copy details</button>`);
 
   const hours = (x.weeklyHours || []).length
     ? `<div class="hours-list">${x.weeklyHours.map((line, d) => `<div class="${d === (new Date().getDay() + 6) % 7 ? "today" : ""}">${esc(line)}</div>`).join("")}</div>`
     : x.openingHours ? `<div>${esc(x.openingHours)}</div>` : "";
   const none = x.phones.length || x.emails.length ? "" : `<div class="who">No phone or email is listed for this place.</div>`;
   const fromSite = safeUrl(x.contactSource)
-    ? ` Extra details found on <a href="${esc(safeUrl(x.contactSource))}" target="_blank" rel="noopener">the shop's own website</a>.` : "";
+    ? ` Contact from <a href="${esc(safeUrl(x.contactSource))}" target="_blank" rel="noopener">shop website</a>.` : "";
   const source = safeUrl(x.url) ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.source)}</a>` : esc(x.source);
-  const parts = x.breakdown.split(" = ")[0].split(" + ").map((p) =>
-    `<span class="chip${p.includes("+") ? " bonus" : ""}">${esc(p)}</span>`).join("");
-  const counts = Object.entries(x.termCounts).map(([t, c]) => `${esc(t)} ×${c}`).join(", ");
 
   return `${none}<div class="row-inline">${buttons.join("")}</div>
     ${hours}
-    <div class="who">Details from ${source}.${fromSite} Calls and emails go from your own phone or email app.</div>
-    <details class="why"><summary>Why this rank (score ${esc(x.score)})</summary>
-      <div class="chips">${parts}</div><div style="margin-top:6px;color:var(--muted)">Word counts: ${counts}</div></details>`;
+    <div class="who">Source: ${source}.${fromSite}</div>`;
 }
 
 // ========================================================================== map

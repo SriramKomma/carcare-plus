@@ -3,14 +3,19 @@ package ca.carcareplus.app;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -18,6 +23,10 @@ import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import ca.carcareplus.crawler.ContactScraper;
+import ca.carcareplus.crawler.HttpPageFetcher;
+import ca.carcareplus.crawler.LiveContactCheck;
+import ca.carcareplus.crawler.WebCrawler;
 import ca.carcareplus.dispatch.JobBoard;
 import ca.carcareplus.dispatch.RepairerDirectory;
 import ca.carcareplus.dispatch.SmsDispatcher;
@@ -51,11 +60,13 @@ import ca.carcareplus.visits.VisitBook;
  * GET /api/cities        cities that have pages (location suggestions)
  * GET /api/priority      ?vehicle=&lat=&lon=&q=   priority: nearest shops to call right now
  * GET /api/live          ?q=&location=&lat=&lon=&radius=   Google Places (needs GOOGLE_MAPS_API_KEY)
+ * GET /api/scrape        ?urls=<shop URL> <shop URL> ...   live scraping of those shops' own websites;
+ *                        answers one JSON object per line while it works (see liveScrape)
  * GET  /api/visit/slots  ?url=                    times to choose for a non-priority visit
  * POST /api/visit        url, slot, name, phone, email, note, q, vehicle   save a visit request
  * GET  /api/visits       ?ids=CC-1001,CC-1002     the driver's saved requests
  * POST /api/visit/cancel id=                       cancel one
- * GET /live-demo         the live dispatch demo page (web/live-demo.html); routes in DispatchApi
+ * GET /repair            the repairer request page (also /live-demo) (web/live-demo.html); routes in DispatchApi
  * POST /api/sms/incoming  SMS replies forwarded by Twilio; other SMS routes in SmsApi
  * </pre>
  *
@@ -106,6 +117,10 @@ public final class WebServer {
     public static final String REPAIRERS_VARIABLE = "CARCARE_REPAIRERS_FILE";
     static final int THREADS = 8; // the live demo keeps 5+ windows asking twice a second
     static final int MAX_BODY_BYTES = 8 * 1024;
+    /** At most this many live scrapes at the same time (each one visits up to 5 websites). */
+    static final int SCRAPES_AT_ONCE = 2;
+    /** A live scrape should not keep the driver waiting long for one slow website. */
+    static final java.time.Duration SCRAPE_TIMEOUT = java.time.Duration.ofSeconds(8);
 
     /**
      * Where the server runs.
@@ -248,6 +263,11 @@ public final class WebServer {
         route(server, hosting, "/api/sms/phone", null, keyed(hosting, smsApi::phone));
         route(server, hosting, "/api/sms/phone/reply", "POST", null, keyed(hosting, smsApi::reply));
         server.createContext("/api/sms/incoming", exchange -> twilioReply(exchange, smsApi));
+        LiveContactCheck liveCheck = new LiveContactCheck(new ContactScraper(
+                new HttpPageFetcher(WebCrawler.USER_AGENT, SCRAPE_TIMEOUT, HttpPageFetcher.DEFAULT_MAX_BODY_BYTES)));
+        Semaphore scrapeSlots = new Semaphore(SCRAPES_AT_ONCE);
+        server.createContext("/api/scrape",
+                exchange -> liveScrape(exchange, hosting, system, searchLock, liveCheck, scrapeSlots));
         ExecutorService pool = Executors.newFixedThreadPool(THREADS, task -> {
             Thread thread = new Thread(task, "carcare-web");
             thread.setDaemon(true); // do not keep the program alive after the server stops
@@ -395,6 +415,130 @@ public final class WebServer {
         });
     }
 
+    /**
+     * GET /api/scrape?urls=<shop URL> <shop URL> ...  (the shops' CarCare+ URLs, space-separated)
+     *
+     * Live scraping for the search the driver just ran. The answer is a stream with
+     * one JSON object per line, sent the moment it happens, so the page can draw it live:
+     * <pre>
+     * {"type":"plan","shops":[{"url":..,"title":..,"website":..,"visit":true,"reason":""}, ...]}
+     * {"type":"step","url":..,"text":"Reading https://joesauto.ca/robots.txt"}       (many)
+     * {"type":"done","url":..,"found":true,"phones":[..],"newPhones":[..],"source":..}  (one per shop)
+     * {"type":"end"}
+     * </pre>
+     * Only shops in CarCare+'s own data can be named (LiveContactCheck.plan), so the
+     * server never visits an address a request chose. If the browser goes away (a new
+     * search), writing fails and the visits are stopped.
+     */
+    private static void liveScrape(HttpExchange exchange, Hosting hosting, SearchSystem system, Object lock,
+                                   LiveContactCheck check, Semaphore slots) throws IOException {
+        try (exchange) {
+            if (hosting.refusesTunnelTraffic() && cameThroughTunnel(exchange)) {
+                sendJson(exchange, 403, Map.of("error", "Only SMS replies are accepted from the internet."));
+                return;
+            }
+            if (!"GET".equals(exchange.getRequestMethod())) {
+                exchange.getResponseHeaders().set("Allow", "GET");
+                sendJson(exchange, 405, Map.of("error", "Only GET is supported."));
+                return;
+            }
+            if (!exchange.getRequestURI().getPath().equals("/api/scrape")) {
+                sendJson(exchange, 404, Map.of("error", "Not found."));
+                return;
+            }
+            List<String> urls;
+            try {
+                String text = parseQuery(exchange.getRequestURI().getRawQuery()).getOrDefault("urls", "").trim();
+                urls = text.isEmpty() ? List.of() : List.of(text.split("\\s+"));
+            } catch (InvalidInputException e) {
+                sendJson(exchange, 400, Map.of("error", e.getMessage()));
+                return;
+            }
+            if (urls.isEmpty()) {
+                sendJson(exchange, 400, Map.of("error", "Name at least one shop to check."));
+                return;
+            }
+            List<LiveContactCheck.Planned> planned;
+            synchronized (lock) { // the documents belong to the search structures
+                planned = LiveContactCheck.plan(system.documents(), urls);
+            }
+            if (!slots.tryAcquire()) {
+                sendJson(exchange, 503, Map.of("error", "Other live checks are running. Try again in a moment."));
+                return;
+            }
+            try {
+                exchange.getResponseHeaders().set("Content-Type", "application/x-ndjson; charset=utf-8");
+                exchange.getResponseHeaders().set("Cache-Control", "no-store");
+                exchange.getResponseHeaders().set("X-Accel-Buffering", "no"); // a hosting proxy must not hold lines back
+                exchange.sendResponseHeaders(200, 0); // 0 = length unknown: sent in pieces as they happen
+                OutputStream out = exchange.getResponseBody();
+                Object writing = new Object(); // several visits report at the same time
+                java.util.function.Consumer<Map<String, Object>> write = event -> {
+                    synchronized (writing) {
+                        try {
+                            out.write((GSON.toJson(event) + "\n").getBytes(StandardCharsets.UTF_8));
+                            out.flush();
+                        } catch (IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
+                    }
+                };
+                List<Map<String, Object>> shops = new ArrayList<>();
+                for (LiveContactCheck.Planned shop : planned) {
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("url", shop.shopUrl());
+                    item.put("title", shop.title());
+                    item.put("website", shop.website());
+                    item.put("visit", shop.visits());
+                    item.put("reason", shop.visits() ? "" : shop.skipReason());
+                    shops.add(item);
+                }
+                write.accept(event("plan", "shops", shops));
+                check.run(planned, new LiveContactCheck.Listener() {
+                    @Override
+                    public void step(LiveContactCheck.Planned shop, String text) {
+                        write.accept(event("step", "url", shop.shopUrl(), "text", text));
+                    }
+
+                    @Override
+                    public void finished(LiveContactCheck.Planned shop, LiveContactCheck.Outcome outcome) {
+                        Map<String, Object> event = new LinkedHashMap<>();
+                        event.put("type", "done");
+                        event.put("url", outcome.shopUrl());
+                        event.put("found", outcome.found());
+                        event.put("phones", outcome.phones());
+                        event.put("emails", outcome.emails());
+                        event.put("newPhones", outcome.newPhones());
+                        event.put("newEmails", outcome.newEmails());
+                        event.put("source", outcome.sourcePage());
+                        event.put("note", outcome.note());
+                        write.accept(event);
+                    }
+                });
+                write.accept(event("end"));
+                out.close();
+            } catch (UncheckedIOException e) {
+                LOG.fine("Live scrape stopped: the browser went away.");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Live scrape failed", e);
+            } finally {
+                slots.release();
+            }
+        }
+    }
+
+    /** One line of the live-scrape stream, "type" first: event("step", "url", u, "text", t). */
+    private static Map<String, Object> event(String type, Object... namesAndValues) {
+        Map<String, Object> event = new LinkedHashMap<>();
+        event.put("type", type);
+        for (int i = 0; i + 1 < namesAndValues.length; i += 2) {
+            event.put((String) namesAndValues[i], namesAndValues[i + 1]);
+        }
+        return event;
+    }
+
     /** The form-encoded body of a POST; too big a body is rejected before it is read in full. */
     private static String readBody(HttpExchange exchange) throws IOException {
         String type = exchange.getRequestHeaders().getFirst("Content-Type");
@@ -419,7 +563,7 @@ public final class WebServer {
             String path = exchange.getRequestURI().getPath();
             String resource = switch (path) {
                 case "/", "/index.html" -> PAGE_RESOURCE;
-                case "/live-demo", "/live-demo.html" -> DEMO_RESOURCE;
+                case "/repair", "/live-demo", "/live-demo.html" -> DEMO_RESOURCE;
                 default -> null;
             };
             if (resource == null) {

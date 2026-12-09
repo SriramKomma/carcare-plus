@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
-<title>CarCare+ Live dispatch</title>
-<meta name="description" content="Live demo: one repair request goes to several repairers, and the first to accept gets the job.">
+<title>CarCare+ Request a repairer</title>
+<meta name="description" content="Send one repair request to several repairers; the first to accept gets the job.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -211,7 +211,7 @@
   .empty { padding: 34px 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); }
   .empty .radar { margin: 0 auto 12px; }
 
-  /* ------------------------------------------------------------- launcher */
+  /* ------------------------------------------------------ repairer picker */
   .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
   .role { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface);
           transition: border-color .15s, box-shadow .15s, transform .15s var(--ease); }
@@ -221,10 +221,7 @@
   .role .who small { color: var(--muted); font-size: 12.5px; }
   code { font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
 
-  /* ----------------------------------------------------- SMS mode + pretend phone */
-  .sms-mode { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 14px; }
-  .sms-mode.sim { background: var(--primary-soft); color: #1e3a8a; border: 1px solid var(--primary-line); }
-  .sms-mode.real { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-line); }
+  /* ------------------------------------------------------- phone (SMS view) */
   .tag.bad { background: var(--danger-soft); color: var(--danger); border-color: #fecdca; }
   .phone { max-width: 400px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 28px;
            box-shadow: var(--shadow-lg); padding: 14px; display: flex; flex-direction: column; height: calc(100vh - 120px); min-height: 420px; }
@@ -255,6 +252,9 @@
   .toast.out { opacity: 0; transform: translateY(6px); transition: all .3s; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  .live:not(.bad) { display: none; }   /* only shown when the connection drops */
+  .foot-link { text-align: center; margin: 18px 0 0; font-size: 13.5px; color: var(--muted); }
+  .foot-link a { color: var(--primary); font-weight: 600; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -279,7 +279,7 @@
 
 <header>
   <div class="bar">
-    <a class="brand" href="/live-demo" title="Demo start page">
+    <a class="brand" href="/repair" title="Request a repairer">
       <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
         <rect width="40" height="40" rx="11" fill="url(#lg)"/>
         <path d="M11.5 22.5l2.1-5.6a3 3 0 0 1 2.8-1.9h7.2a3 3 0 0 1 2.8 1.9l2.1 5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
@@ -287,13 +287,13 @@
         <circle cx="13.6" cy="25.6" r="1.5" fill="#1d4ed8"/><circle cx="26.4" cy="25.6" r="1.5" fill="#1d4ed8"/>
         <rect x="11" y="28.6" width="4.2" height="3.4" rx="1.2" fill="#fff"/><rect x="24.8" y="28.6" width="4.2" height="3.4" rx="1.2" fill="#fff"/>
         <circle cx="31" cy="10" r="6.2" fill="#22c55e" stroke="#fff" stroke-width="2"/><path d="M31 7.2v5.6M28.2 10h5.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
-      <div><b>CarCare<span>+</span> Live dispatch</b><small>First to accept gets the job</small></div>
+      <div><b>CarCare<span>+</span></b><small>Request a repairer</small></div>
     </a>
     <div class="spacer"></div>
     <span class="role-chip" id="roleChip" hidden></span>
     <span class="live" id="live"><i></i><span>Connecting…</span></span>
     <button type="button" class="btn ghost small" id="soundBtn" hidden></button>
-    <a class="btn ghost small" href="/" title="Back to the CarCare+ search"><svg class="icon sm"><use href="#i-home"/></svg>CarCare+</a>
+    <a class="btn ghost small" href="/" title="Search repair shops"><svg class="icon sm"><use href="#i-home"/></svg>Find shops</a>
   </div>
 </header>
 
@@ -304,9 +304,10 @@
 "use strict";
 /*
  * One page, three kinds of window (chosen by the address):
- *   /live-demo                  start page: opens the other windows side by side
- *   /live-demo?as=customer      the driver who needs a repair
- *   /live-demo?as=sriram        one repairer's inbox (any id from config/repairers.txt)
+ *   /repair (or /live-demo)     the driver who needs a repair (also ?as=customer)
+ *   /repair?as=repairers        a repairer picks their name to open their inbox
+ *   /repair?as=sriram           one repairer's inbox (any id from config/repairers.txt)
+ *   /repair?phone=sriram        a repairer's text messages, when SMS is simulated
  *
  * Every window asks the server "anything newer than version N?" every POLL_MS
  * (GET /api/jobs/live). Nothing changed -> a tiny answer; something changed -> the
@@ -384,14 +385,14 @@ function startPolling(buildUrl, onView, onFatal) {
 function showLocked(message) {
   app.innerHTML = `<section class="card" style="max-width:560px;margin:40px auto;text-align:center">
       <div class="badge-icon" style="margin:0 auto 12px">${icon("lock", "icon")}</div>
-      <h2>Live demo locked</h2><p class="lead">${esc(message)}</p>
+      <h2>This page is locked</h2><p class="lead">${esc(message)}</p>
       <a class="btn ghost" href="/">Go to the CarCare+ search</a></section>`;
 }
 
 function setLive(ok) {
   const el = $("#live");
   el.className = "live " + (ok ? "ok" : "bad");
-  el.lastElementChild.textContent = ok ? "Live" : "Reconnecting…";
+  el.lastElementChild.textContent = ok ? "Connected" : "Reconnecting…";
 }
 
 /* --------------------------------------------------------- little helpers */
@@ -479,78 +480,21 @@ function countdown(job, answerSeconds) {
 
 function setRole(html) { const chip = $("#roleChip"); chip.innerHTML = html; chip.hidden = false; }
 
-/* =============================================================== start page */
-function startPage() {
-  document.title = baseTitle = "Live dispatch demo · CarCare+";
+/* ========================================================= repairer picker */
+/** "Who are you?": each repairer opens their own inbox. */
+function repairerPicker() {
+  document.title = baseTitle = "Repairers · CarCare+";
   app.innerHTML = `
     <section class="card simple">
-      <h2>Live dispatch demo</h2>
-      <p class="lead">One repair request goes to several repairers at once. The first to reply <b>ACCEPTED</b> gets the job.</p>
-      <div class="sms-mode" id="smsMode"></div>
-      <div class="row" style="margin-top:14px">
-        <button type="button" class="btn primary" id="openAll">${icon("window", "icon")}<span>Start the demo</span></button>
-        <span class="muted small" id="openAllNote"></span>
-      </div>
-      <div class="error" id="popupNote" hidden>Your browser blocked some windows. Allow pop-ups for this site
-        (icon at the right of the address bar), or open each window below.</div>
-      <h3>Customer</h3>
-      <div class="roles" id="customerRole"></div>
-      <h3>Repairers</h3>
-      <div class="roles" id="webRoles"><div class="muted small">Loading repairers…</div></div>
-      <details class="more">
-        <summary id="phonesTitle">Repairer phones (pretend SMS)</summary>
-        <div class="roles" id="phoneRoles"></div>
-      </details>
+      <h2>Repairer inbox</h2>
+      <p class="lead">Choose your name to see new repair requests.</p>
+      <div class="roles" id="webRoles"><div class="muted small">Loading…</div></div>
+      <p class="foot-link"><a href="/repair">Need a repair? Send a request</a></p>
     </section>`;
-  let repairers = [], smsMode = "simulated";
-  const roleCard = (key, url, picture, title, sub, i) => `<a class="role" href="${esc(withKey(url))}" data-key="${esc(key)}" data-i="${i}">
-      ${picture}<span class="who"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${icon("window")}</a>`;
-  const draw = () => {
-    const real = smsMode === "real";
-    $("#smsMode").className = "sms-mode " + (real ? "real" : "sim");
-    $("#smsMode").innerHTML = real
-      ? `${icon("phone", "icon")}<div><b>Real SMS is on.</b> Texts go to the repairers' own phones.</div>`
-      : `${icon("phone", "icon")}<div><b>Pretend SMS.</b> Texts show up on phone screens in your browser.</div>`;
-    $("#openAll span").textContent = real ? "Open the customer window" : "Start the demo";
-    $("#openAllNote").textContent = real ? "Repairers use their real phones." : "Opens the customer and the phones.";
-    $("#customerRole").innerHTML = roleCard("customer", "?as=customer",
-      `<span class="avatar" style="background:#101828">${icon("car")}</span>`, "Customer", "Needs a repair", 0);
-    $("#phonesTitle").textContent = real ? "Repairer phones (real SMS)" : "Repairer phones (pretend SMS)";
-    $("#phoneRoles").innerHTML = real
-      ? repairers.map((r) => `<div class="role">${avatar(r, "", false)}<span class="who"><b>${esc(r.name)}</b>
-          <small>${esc(r.phone)} · ${esc(r.area)}</small></span>${icon("phone")}</div>`).join("")
-      : repairers.map((r, i) => roleCard("phone:" + r.id, `?phone=${encodeURIComponent(r.id)}`, avatar(r, "", false),
-          r.name + "'s phone", r.area, i)).join("");
-    $("#webRoles").innerHTML = repairers.map((r, i) => roleCard(r.id, `?as=${encodeURIComponent(r.id)}`, avatar(r),
-      r.name, `${r.area} · ${r.online ? "online" : "offline"}`, i)).join("");
-  };
-  let smsDescription = "";
-  // Opens a window placed on a grid: customer = left half, the others = 2 columns on the right
-  function openWindow(key, index) {
-    const W = screen.availWidth, H = screen.availHeight, left0 = screen.availLeft || 0, top0 = screen.availTop || 0;
-    let x = left0, y = top0, w = Math.floor(W / 2), h = H;
-    if (key !== "customer") {
-      const rows = Math.max(1, Math.ceil(repairers.length / 2));
-      w = Math.floor(W / 4); h = Math.floor(H / rows);
-      x = left0 + Math.floor(W / 2) + (index % 2) * w; y = top0 + Math.floor(index / 2) * h;
-    }
-    const url = key.startsWith("phone:") ? `/live-demo?phone=${encodeURIComponent(key.slice(6))}`
-                                         : `/live-demo?as=${encodeURIComponent(key)}`;
-    return window.open(withKey(url), `carcare-${key.replace(":", "-")}`, `popup=yes,width=${w},height=${h},left=${x},top=${y}`);
-  }
-  app.addEventListener("click", (event) => {
-    const card = event.target.closest("a[data-key]");
-    if (!card || event.ctrlKey || event.metaKey || event.shiftKey) return; // let the browser open a tab instead
-    event.preventDefault();
-    if (!openWindow(card.dataset.key, Number(card.dataset.i))) $("#popupNote").hidden = false;
-  });
-  $("#openAll").addEventListener("click", () => {
-    let blocked = !openWindow("customer", 0);
-    if (smsMode !== "real") repairers.forEach((r, i) => { blocked = !openWindow("phone:" + r.id, i) || blocked; });
-    $("#popupNote").hidden = !blocked;
-  });
   startPolling((v) => `/api/jobs/live?since=${v}`, (data) => {
-    repairers = data.repairers; smsMode = data.sms.mode; smsDescription = data.sms.description; draw();
+    $("#webRoles").innerHTML = data.repairers.length ? data.repairers.map((r) => `<a class="role" href="${esc(withKey(`?as=${encodeURIComponent(r.id)}`))}">
+        ${avatar(r)}<span class="who"><b>${esc(r.name)}</b><small>${esc(r.area)}</small></span></a>`).join("")
+      : `<div class="muted small">No repairers are set up yet.</div>`;
   });
 }
 
@@ -604,8 +548,8 @@ function phonePage(id) {
       firstView = false;
     },
     (message) => {
-      app.innerHTML = `<section class="card"><h2>No pretend phone</h2><p class="lead">${esc(message)}</p>
-        <a class="btn primary" href="/live-demo">Back to the demo start page</a></section>`;
+      app.innerHTML = `<section class="card"><h2>Phone not found</h2><p class="lead">${esc(message)}</p>
+        <a class="btn primary" href="/repair?as=repairers">Back</a></section>`;
     });
 }
 
@@ -614,8 +558,7 @@ const JOB_KEY = "carcare.demo.job";      // per window (sessionStorage): the req
 const ME_KEY = "carcare.demo.customer";  // remembered name/phone/area (localStorage)
 
 function customerPage() {
-  document.title = baseTitle = "Customer · CarCare+ dispatch";
-  setRole(`<span class="avatar xs" style="background:#101828">${icon("car")}</span>Customer window`);
+  document.title = baseTitle = "Request a repairer · CarCare+";
   setupSound();
   const saved = JSON.parse(localStorage.getItem(ME_KEY) || "{}");
   let repairers = [];
@@ -648,12 +591,12 @@ function customerPage() {
           <div class="error" id="formError" hidden></div>
           <div class="row" style="margin-top:16px">
             <button type="button" class="btn primary" id="sendBtn" style="flex:1">${icon("send", "icon")}<span>Send to repairers</span></button>
-            <button type="button" class="btn ghost" id="fillBtn" title="Fill in made-up details for the demo">Demo details</button>
           </div>
           <p class="muted small" style="margin:12px 0 0">Repairers see only your first name and area until one accepts.
             Requests expire if nobody accepts within 3 minutes.</p>
         </section>
         <section class="card" id="trackCard" hidden></section>
+        <p class="foot-link">Repairer? <a href="${esc(withKey("?as=repairers"))}">Open your inbox</a></p>
     </div>`;
 
   // --- form
@@ -664,13 +607,12 @@ function customerPage() {
     const keep = form.problem.value;
     try {
       const problems = await getJson(`/api/problems`);
-      const common = problems.filter((p) => p.commonRank >= 0).sort((a, b) => a.commonRank - b.commonRank);
-      const groups = new Map();
-      problems.forEach((p) => { if (!groups.has(p.group)) groups.set(p.group, []); groups.get(p.group).push(p); });
-      const opts = (list) => list.map((p) => `<option value="${esc(p.text)}">${esc(p.label)}</option>`).join("");
+      // Only the main problems (same as the search page); anything else goes under Details
+      const MAIN = ["won't start", "flat tire", "squealing brakes", "check engine light", "overheating", "broke down need tow"];
+      const main = MAIN.map((text) => problems.find((p) => p.text === text)).filter(Boolean);
       form.problem.innerHTML = `<option value="">Choose a problem…</option>`
-        + (common.length ? `<optgroup label="Common problems">${opts(common)}</optgroup>` : "")
-        + [...groups].map(([g, list]) => `<optgroup label="${esc(g)}">${opts(list)}</optgroup>`).join("");
+        + main.map((p) => `<option value="${esc(p.text)}">${esc(p.label)}</option>`).join("")
+        + `<option value="">Something else (write it under Details)</option>`;
       if ([...form.problem.options].some((o) => o.value === keep)) form.problem.value = keep;
     } catch (e) {
       form.problem.innerHTML = `<option value="">(could not load problems; type them under Details)</option>`;
@@ -697,10 +639,6 @@ function customerPage() {
     const all = chosen.size !== repairers.length;
     chosen.clear(); if (all) repairers.forEach((r) => chosen.add(r.id));
     chosenAll = all; drawPick();
-  });
-  $("#fillBtn").addEventListener("click", () => {
-    form.name.value ||= "Alex Morgan"; form.phone.value ||= "519 555 0100"; form.area.value ||= "Windsor";
-    if (!form.problem.value) { const first = [...form.problem.options].find((o) => o.value); if (first) form.problem.value = first.value; }
   });
 
   function showError(text) { const el = $("#formError"); el.textContent = text; el.hidden = !text; }
@@ -903,8 +841,8 @@ function repairerPage(id) {
     (data) => {
       answerSeconds = data.answerSeconds || answerSeconds;
       if (!me) {
-        document.title = baseTitle = `${data.me.name.split(" ")[0]} · CarCare+ dispatch`;
-        setRole(`${avatar({ ...data.me, online: true }, "xs", false)}Repairer: ${esc(data.me.name)}`);
+        document.title = baseTitle = `${data.me.name.split(" ")[0]} · CarCare+`;
+        setRole(`${avatar({ ...data.me, online: true }, "xs", false)}${esc(data.me.name)}`);
       }
       me = data.me; drawMe();
       notice(data.jobs);
@@ -914,15 +852,15 @@ function repairerPage(id) {
     },
     (message) => {
       app.innerHTML = `<section class="card"><h2>Unknown repairer</h2><p class="lead">${esc(message)}</p>
-        <a class="btn primary" href="/live-demo">Back to the demo start page</a></section>`;
+        <a class="btn primary" href="/repair?as=repairers">Back</a></section>`;
     });
 }
 
 /* ------------------------------------------------------------------ start */
 const phoneOf = (query.get("phone") || "").trim().toLowerCase();
 if (phoneOf) phonePage(phoneOf);
-else if (!role) startPage();
-else if (role === "customer") customerPage();
+else if (!role || role === "customer") customerPage();
+else if (role === "repairers") repairerPicker();
 else repairerPage(role);
 </script>
 </body>

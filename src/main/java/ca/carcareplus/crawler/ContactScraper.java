@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 import org.jsoup.Jsoup;
@@ -161,30 +162,51 @@ public final class ContactScraper {
 
     /** Visits one shop's site; never throws for network problems (they become a note). */
     public Contact scrape(Site site) {
+        return scrape(site, step -> { });
+    }
+
+    /**
+     * Same visit, telling progress what it is doing at each step ("Reading robots.txt",
+     * "Downloading the homepage", ...), so the web page can show the visit live.
+     */
+    public Contact scrape(Site site, Consumer<String> progress) {
         String checkedAt = Instant.now(clock).toString();
         String home = site.website();
         String origin = UrlNormalizer.originOf(home);
+        progress.accept("Reading " + origin + "/robots.txt");
         WebCrawler.RobotsLookup robots = WebCrawler.fetchRobots(fetcher, origin);
         if (robots.problem() != null || !robots.rules().isAllowed(UrlNormalizer.pathAndQuery(home))) {
             return nothing(site, checkedAt, "robots.txt does not allow it");
         }
         long delay = Math.max(MIN_DELAY_MILLIS, robots.rules().crawlDelayMillis());
+        progress.accept("robots.txt allows it; waiting " + seconds(delay) + " before the next request");
 
         if (!politeWait(delay)) {
             return nothing(site, checkedAt, "interrupted");
         }
+        progress.accept("Downloading the homepage " + home);
         FetchResult homePage = fetcher.fetch(home);
         if (!homePage.isOk() || !homePage.isHtml()) {
             return nothing(site, checkedAt, "homepage: " + homePage.describe());
         }
         Found fromHome = extract(homePage.body());
+        progress.accept("Homepage: " + count(fromHome));
 
         Found fromContact = new Found(List.of(), List.of());
         String contactUrl = contactPageUrl(homePage, robots.rules());
-        if (contactUrl != null && politeWait(delay)) {
-            FetchResult contactPage = fetcher.fetch(contactUrl);
-            if (contactPage.isOk() && contactPage.isHtml()) {
-                fromContact = extract(contactPage.body());
+        if (contactUrl == null) {
+            progress.accept("No contact page linked from the homepage");
+        } else {
+            progress.accept("Contact page found; waiting " + seconds(delay));
+            if (politeWait(delay)) {
+                progress.accept("Downloading the contact page " + contactUrl);
+                FetchResult contactPage = fetcher.fetch(contactUrl);
+                if (contactPage.isOk() && contactPage.isHtml()) {
+                    fromContact = extract(contactPage.body());
+                    progress.accept("Contact page: " + count(fromContact));
+                } else {
+                    progress.accept("Contact page: " + contactPage.describe());
+                }
             }
         }
 
@@ -209,6 +231,16 @@ public final class ContactScraper {
             contacts.add(scrape(site));
         }
         return contacts;
+    }
+
+    /** "2 phone(s), 1 email(s) found" */
+    private static String count(Found found) {
+        return found.phones().size() + " phone(s), " + found.emails().size() + " email(s) found";
+    }
+
+    /** 3000 -> "3 s" */
+    private static String seconds(long millis) {
+        return (millis % 1000 == 0 ? String.valueOf(millis / 1000) : String.format(Locale.ROOT, "%.1f", millis / 1000.0)) + " s";
     }
 
     private static Contact nothing(Site site, String checkedAt, String note) {
