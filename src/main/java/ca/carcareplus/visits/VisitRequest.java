@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One saved non-priority visit request.
+ * One saved visit request ("Book a visit" on the web page).
  *
  * CarCare+ does not deliver it: the driver sends {@link #message()} to the shop
  * from their own email, text or phone, and the shop confirms the time.

@@ -54,9 +54,6 @@ public class WebApi {
     /** Information pages shown under the shops ("Helpful guides"). */
     static final int GUIDES_SHOWN = 2;
 
-    /** Priority: how far to look for a shop, and how many to offer (the first is called). */
-    static final double PRIORITY_MAX_KM = 50;
-    static final int PRIORITY_SHOPS = 3;
     /** "Not urgent": the repair should happen within this many days. */
     static final int LATER_DAYS = 2;
 
@@ -69,7 +66,7 @@ public class WebApi {
     private final java.time.Clock clock;
     /** True once real places are loaded: the invented test pages are then hidden. */
     private final boolean hideFixtures;
-    /** Saved non-priority visit requests. */
+    /** Saved visit requests ("Book a visit"). */
     private final VisitBook visits;
 
     public WebApi(SearchSystem system) {
@@ -388,70 +385,7 @@ public class WebApi {
         return labels;
     }
 
-    /**
-     * GET /api/priority?vehicle=gas&lat=..&lon=..&q=my brakes failed
-     *
-     * Priority help: the nearest shops the driver can call right now. A shop must
-     * have a phone number, a position within PRIORITY_MAX_KM, suit the vehicle, and not
-     * be closed now (unknown hours are allowed: the driver can still call). When
-     * the description is about charging, chargers are offered instead of garages.
-     * The PRIORITY_SHOPS nearest are kept with TopK (a heap of size k: O(n log k));
-     * the page calls the first one straight away. Nothing is sent by the server.
-     */
-    public Map<String, Object> priority(Map<String, String> params) {
-        VehicleType vehicle = optionalVehicle(params);
-        GeoPoint near = GeoPoint.parse(params.get("lat"), params.get("lon"));
-        if (near == null) {
-            throw new InvalidInputException("Priority help needs your location. Allow location access, or call 911 if you are in danger.");
-        }
-        String query = params.getOrDefault("q", "").trim();
-        List<SymptomMatcher.Match> matches = query.isEmpty() ? List.of() : matchesFor(vehicle, query);
-        ServiceCategory category = matches.isEmpty() ? null : matches.get(0).category();
-        boolean wantCharger = category == ServiceCategory.EV_CHARGING;
-
-        List<ServiceDocument> candidates = new ArrayList<>();
-        for (ServiceDocument doc : system.documents()) {
-            if (!shown(doc) || !doc.hasLocation() || doc.getPhones().isEmpty()
-                    || doc.hasCategory(ServiceCategory.EV_CHARGING) != wantCharger
-                    || (vehicle != null && !doc.appliesTo(vehicle))
-                    || doc.getLocation().distanceKm(near) > PRIORITY_MAX_KM
-                    || Availability.of(doc.getOpeningHours(), clock).state() == Availability.State.CLOSED) {
-                continue;
-            }
-            candidates.add(doc);
-        }
-        java.util.Comparator<ServiceDocument> nearestFirst = java.util.Comparator
-                .comparingDouble((ServiceDocument doc) -> doc.getLocation().distanceKm(near))
-                .thenComparing(ServiceDocument::getTitle);
-        List<Map<String, Object>> shops = new ArrayList<>();
-        for (ServiceDocument doc : ca.carcareplus.search.TopK.best(candidates, PRIORITY_SHOPS, nearestFirst)) {
-            Map<String, Object> shop = new LinkedHashMap<>();
-            shop.put("title", doc.getTitle());
-            shop.put("phone", doc.getPhones().get(0));
-            shop.put("phones", doc.getPhones());
-            shop.put("distanceKm", Math.round(doc.getLocation().distanceKm(near) * 10) / 10.0);
-            shop.put("address", doc.getAddress());
-            shop.put("city", doc.getCity());
-            shop.put("availability", Availability.of(doc.getOpeningHours(), clock).label());
-            shop.put("matchesProblem", category != null && doc.hasCategory(category));
-            shop.put("lat", doc.getLocation().latitude());
-            shop.put("lon", doc.getLocation().longitude());
-            shop.put("url", doc.getUrl());
-            shops.add(shop);
-        }
-
-        Map<String, Object> answer = new LinkedHashMap<>();
-        answer.put("problem", matches.isEmpty() ? null : problemToMap(query, matches));
-        answer.put("near", Map.of("lat", near.latitude(), "lon", near.longitude()));
-        answer.put("emergencyNumber", "911");
-        answer.put("shops", shops);
-        answer.put("message", !shops.isEmpty() ? ""
-                : "No " + (wantCharger ? "charging station" : "repair shop") + " with a phone number is open within "
-                  + formatKm(PRIORITY_MAX_KM) + ". If you are in danger, call 911; otherwise call a roadside assistance service.");
-        return answer;
-    }
-
-    // ------------------------------------------------------------- non-priority: visit requests
+    // ------------------------------------------------------------- book a visit: visit requests
 
     /** Longest name, problem text and note kept in a visit request. */
     static final int MAX_NAME = 60;

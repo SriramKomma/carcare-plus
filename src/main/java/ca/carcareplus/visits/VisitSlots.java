@@ -12,7 +12,7 @@ import java.util.Map;
 import ca.carcareplus.hours.OpeningHours;
 
 /**
- * The times a driver can pick for a non-priority visit: from now until
+ * The times a driver can pick for a visit ("Book a visit"): from now until
  * {@code days} days later.
  *
  * Known hours: a start time every {@value #STEP_MINUTES} minutes inside the shop's

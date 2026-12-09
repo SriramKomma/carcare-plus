@@ -69,6 +69,10 @@ public final class LiveContactCheck {
     public interface Listener {
         void step(Planned shop, String text);
 
+        /** A page of the shop's website was downloaded (to show it while scraping). */
+        default void page(Planned shop, String pageUrl, String html) {
+        }
+
         void finished(Planned shop, Outcome outcome);
     }
 
@@ -143,7 +147,8 @@ public final class LiveContactCheck {
                 }
                 visits.add(pool.submit(() -> {
                     Contact contact = scraper.scrape(new Site(shop.shopUrl(), shop.website()),
-                            text -> listener.step(shop, text));
+                            text -> listener.step(shop, text),
+                            (pageUrl, html) -> listener.page(shop, pageUrl, html));
                     listener.finished(shop, outcomeFor(shop, contact));
                     return null;
                 }));

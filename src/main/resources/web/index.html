@@ -418,8 +418,8 @@
 
   @media (max-width: 600px) { .search-card h2 { font-size: 23px; } }
 
-  /* ------------------------------------------------ urgency: priority and non-priority */
-  .urgency { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  /* ------------------------------------------------ book a visit */
+  .urgency { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
   .u-btn { display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; cursor: pointer; font: inherit;
            border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--text);
            transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s, background .2s; }
@@ -428,19 +428,12 @@
   .u-text { display: grid; }
   .u-text b { font-weight: 600; }
   .u-text small { color: var(--muted); font-size: 13px; }
-  .u-priority { background: #fff5f5; border-color: #fecdca; }
-  .u-priority .u-icon { background: #d92d20; color: #fff; }
-  .u-priority b { color: #b42318; }
-  .u-priority:hover { transform: translateY(-2px); border-color: #f97066; box-shadow: 0 8px 20px rgba(217, 45, 32, .18); }
-  .u-priority:hover .u-icon { animation: pri-pulse 1.2s infinite; transform: scale(1.05); }
-  .u-nonpriority .u-icon { background: var(--primary-soft); color: var(--primary); }
-  .u-nonpriority:hover { transform: translateY(-2px); border-color: var(--primary-line); box-shadow: var(--shadow); }
-  .u-nonpriority:hover .u-icon { background: var(--primary); color: #fff; transform: rotate(-6deg); }
+  .u-visit .u-icon { background: var(--primary-soft); color: var(--primary); }
+  .u-visit:hover { transform: translateY(-2px); border-color: var(--primary-line); box-shadow: var(--shadow); }
+  .u-visit:hover .u-icon { background: var(--primary); color: #fff; transform: rotate(-6deg); }
   .u-btn:active { transform: translateY(0) scale(.99); }
-  @keyframes pri-pulse { 0% { box-shadow: 0 0 0 0 rgba(217, 45, 32, .45); } 70% { box-shadow: 0 0 0 12px rgba(217, 45, 32, 0); } 100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, 0); } }
-  @media (max-width: 600px) { .urgency { grid-template-columns: 1fr; } }
 
-  /* non-priority: openings in the next 2 days and the request form */
+  /* book a visit: openings in the next 2 days and the request form */
   .h-note { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 6px; }
   .next2 { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 13.5px; color: #344054; }
   .next2 .icon { color: var(--primary); margin-top: 2px; }
@@ -465,7 +458,6 @@
   .v-times { max-height: 128px; overflow: auto; padding: 2px; }
   .v-hint { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); }
   .v-note { display: block; margin-top: 10px; }
-  .v-nocontact { flex-basis: 100%; font-size: 13px; color: var(--muted); }
   .v-note textarea { width: 100%; resize: vertical; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line);
                      border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
   .v-note textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
@@ -475,40 +467,8 @@
   .v-done { display: grid; gap: 10px; }
   .v-done-head { display: flex; gap: 10px; align-items: flex-start; color: #067647; }
   .v-done-head b { color: var(--text); font-size: 15.5px; }
-  .v-msg summary { cursor: pointer; font-size: 13px; color: var(--muted); }
-  .v-msg pre { white-space: pre-wrap; font: inherit; font-size: 13px; background: var(--surface); border: 1px solid var(--line);
-               border-radius: var(--radius-sm); padding: 10px 12px; margin: 8px 0 0; }
 
-  /* priority panel */
-  .pri-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(16, 24, 40, .45); display: grid; place-items: center;
-                 padding: 16px; animation: fade .15s ease; }
-  .pri-box { width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); border-radius: 16px;
-             box-shadow: var(--shadow-lg); padding: 20px; display: grid; gap: 14px; animation: pop .2s var(--ease); }
-  .pri-head { display: flex; align-items: center; gap: 10px; }
-  .pri-head h3 { margin: 0; font-size: 18px; flex: 1; }
-  .pri-badge { background: #d92d20; color: #fff; font-weight: 700; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
-               padding: 4px 8px; border-radius: 6px; }
-  .pri-911 { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); justify-self: start; }
-  .pri-911 .icon { width: 14px; height: 14px; color: #d92d20; }
-  .pri-911:hover { color: #b42318; }
-  .pri-for { font-size: 14px; color: var(--muted); }
-  .pri-main { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 6px; }
-  .pri-main h4 { margin: 2px 0 0; font-size: 19px; }
-  .pri-now { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #067647;
-             text-transform: uppercase; letter-spacing: .05em; }
-  .pri-now .dot { width: 8px; height: 8px; border-radius: 50%; background: #17b26a; animation: pri-dot 1.2s infinite; }
-  @keyframes pri-dot { 50% { opacity: .3; } }
-  .pri-meta { color: var(--muted); font-size: 14px; }
-  .pri-main .row-inline { margin-top: 8px; }
-  .btn.pri-call { background: #079455; color: #fff; flex: 1; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
-  .btn.pri-call:hover { background: #067647; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(7, 148, 85, .25); text-decoration: none; }
-  .pri-sub { font-size: 13px; font-weight: 600; color: var(--muted); }
-  .pri-alt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px;
-             border: 1px solid var(--line); border-radius: var(--radius-sm); transition: border-color .15s, background .15s; }
-  .pri-alt:hover { border-color: var(--line-strong); background: var(--surface-2); }
-  .pri-share { display: flex; gap: 8px; flex-wrap: wrap; }
   .pri-wait { display: flex; gap: 10px; align-items: center; color: var(--muted); padding: 10px 0; }
-  .pri-box .who { font-size: 12.5px; color: var(--muted); }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
   @keyframes ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
@@ -538,6 +498,22 @@
   .ss-log .t { color: var(--line-strong); margin-right: 6px; }
   @keyframes ssIn { from { opacity: 0; transform: translateX(-4px); } }
   .tag.live { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .scrape-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; padding-bottom: 10px; }
+  @media (max-width: 900px) { .scrape-body { grid-template-columns: 1fr; } }
+  .scrape-shop { cursor: pointer; }
+  .scrape-shop.active .ss-top b { color: var(--primary); }
+  /* the website being scraped, in a small browser frame */
+  .browser { border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
+  .b-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+  .b-dots { display: inline-flex; gap: 5px; flex: none; }
+  .b-dots i { width: 10px; height: 10px; border-radius: 50%; background: #f87171; }
+  .b-dots i:nth-child(2) { background: #fbbf24; } .b-dots i:nth-child(3) { background: #34d399; }
+  .b-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px;
+           padding: 4px 12px; font-size: 12.5px; color: var(--muted); }
+  .b-url span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .b-view { position: relative; height: 440px; overflow: hidden; background: #fff; }
+  .b-view iframe { position: absolute; top: 0; left: 0; width: 166.67%; height: 166.67%; border: 0; transform: scale(.6); transform-origin: 0 0; background: #fff; }
+  .b-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 13px; padding: 20px; }
 </style>
 </head>
 <body>
@@ -631,13 +607,9 @@
         </div>
       </div>
       <div class="urgency">
-        <button type="button" class="u-btn u-priority" id="priorityBtn">
-          <span class="u-icon"><svg class="icon"><use href="#i-phone"/></svg></span>
-          <span class="u-text"><b>Priority</b><small>Call the nearest shop now</small></span>
-        </button>
-        <button type="button" class="u-btn u-nonpriority" id="nonPriorityBtn">
+        <button type="button" class="u-btn u-visit" id="visitBtn">
           <span class="u-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
-          <span class="u-text"><b>Non-priority</b><small>Book a visit within 2 days</small></span>
+          <span class="u-text"><b>Book a visit</b><small>Pick a shop and a time in the next 2 days</small></span>
         </button>
       </div>
     </div>
@@ -684,11 +656,6 @@
   </section>
 
 </main>
-
-<!-- priority panel -->
-<div class="pri-overlay" id="priorityPanel" hidden>
-  <div class="pri-box" role="dialog" aria-modal="true" aria-labelledby="priorityTitle" id="priorityBox"></div>
-</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -872,7 +839,7 @@ function askForProblem(after) {
 
 let lastSearch = null;
 let sortMode = "distance";       // with "use my location", nearest first is what a driver wants
-let urgency = "normal";          // "later" = non-priority: best match first, fix within 2 days
+let urgency = "normal";          // "later" = book a visit: best match first, within 2 days
 /** A normal search (Find shops, Enter, a problem picked): nearest first again. */
 function startNormal() { urgency = "normal"; sortMode = "distance"; }
 let viewMode = "list";
@@ -951,10 +918,35 @@ async function liveScrape(r, mySeq) {
         <div><h3 id="scrapeTitle">Checking shop websites…</h3>
           <p>Getting the latest phone and email from each shop's own website.</p></div>
         <button type="button" class="btn ghost small" id="skipScrape">Show results now</button></div>
-      <div id="scrapeList"><ol class="ss-log"><li><span class="t">${secs()}</span>Asking the server to start…</li></ol></div></div>`;
+      <div class="scrape-body">
+        <div id="scrapeList"><ol class="ss-log"><li><span class="t">${secs()}</span>Asking the server to start…</li></ol></div>
+        <div class="browser" aria-label="Website being scraped">
+          <div class="b-bar"><span class="b-dots"><i></i><i></i><i></i></span>
+            <div class="b-url">${icon("globe", "sm")}<span id="bUrl">Opening the first website…</span></div></div>
+          <div class="b-view"><div class="b-empty" id="bEmpty">${icon("loader", "spin")}&nbsp;Waiting for the first page…</div>
+            <!-- a copy of the downloaded page: no scripts, no forms, nothing runs -->
+            <iframe id="bFrame" sandbox="" referrerpolicy="no-referrer" title="Website being scraped" hidden></iframe></div>
+        </div>
+      </div></div>`;
   $("skipScrape").addEventListener("click", () => ctl.abort());
   const rows = new Map();
   let checked = 0, gotNew = 0;
+  const pages = new Map();      // shop url -> the last page downloaded from its website
+  let pinned = null;            // a shop the driver clicked: keep showing its website
+
+  /** Shows a shop's downloaded page in the browser frame. */
+  function showPage(url) {
+    const page = pages.get(url);
+    if (!page) return;
+    $("bUrl").textContent = page.pageUrl;
+    $("bEmpty").hidden = true;
+    const frame = $("bFrame");
+    frame.hidden = false;
+    // <base> makes the page's own pictures and styles load from its website
+    const base = `<base href="${esc(page.pageUrl)}">`;
+    frame.srcdoc = /<head[^>]*>/i.test(page.html) ? page.html.replace(/<head[^>]*>/i, (h) => h + base) : base + page.html;
+    rows.forEach((el, key) => el.classList.toggle("active", key === url));
+  }
 
   function row(url) { return rows.get(url); }
   function log(url, html) {
@@ -972,10 +964,16 @@ async function liveScrape(r, mySeq) {
             <span class="ss-state ${s.visit ? "run" : "none"}">${s.visit ? icon("loader", "sm spin") + "Starting" : "Skipped"}</span></div>
           <ol class="ss-log">${s.visit ? "" : `<li>${esc(s.reason)}</li>`}</ol></div>`).join("")
         || `<p class="muted small">None of these shops lists its own website.</p>`;
-      $("scrapeList").querySelectorAll(".scrape-shop").forEach((el) => rows.set(el.dataset.url, el));
+      $("scrapeList").querySelectorAll(".scrape-shop").forEach((el) => {
+        rows.set(el.dataset.url, el);
+        el.addEventListener("click", () => { pinned = el.dataset.url; showPage(pinned); });
+      });
     } else if (ev.type === "step") {
       state(ev.url, "run", icon("loader", "sm spin") + "Working");
       log(ev.url, esc(ev.text));
+    } else if (ev.type === "page") {
+      pages.set(ev.url, { pageUrl: ev.pageUrl, html: ev.html });
+      if (!pinned || pinned === ev.url) showPage(ev.url);   // follow the newest page unless one was clicked
     } else if (ev.type === "done") {
       checked++;
       const x = r.results.find((item) => item.url === ev.url);
@@ -1019,12 +1017,13 @@ async function liveScrape(r, mySeq) {
     stopped = true;
   }
   if (mySeq !== searchSeq) return;
+  if (!pages.size && $("bEmpty")) $("bEmpty").textContent = "No website page could be opened.";
   r.live = { checked, gotNew, stopped };
   if (!stopped && rows.size) {
     $("scrapeTitle").textContent = "Done – showing results";
     $("scrapePanel").querySelector(".badge").innerHTML = icon("check");
     $("skipScrape").remove();
-    await new Promise((done) => setTimeout(done, 1200));   // a moment to read the last lines
+    await new Promise((done) => setTimeout(done, 2000));   // a moment to read the last lines
   }
 }
 
@@ -1060,6 +1059,10 @@ function guidesHtml(r) {
 }
 
 function renderResults(r) {
+  if (urgency === "later") {   // "Book a visit": only places the request can be sent to (a phone or an email)
+    r.results = r.results.filter((x) => x.phones.length || x.emails.length);
+    r.results.forEach((x, i) => { x.rank = i + 1; });
+  }
   if (r.terms.length === 0) {
     showState(stateHtml("", "info", "Try more specific words", "Your search only has very common words (like \"the\" or \"and\")."));
     return;
@@ -1191,7 +1194,7 @@ function resultCard(x, i) {
   </article>`;
 }
 
-// ===================================================== non-priority: request a visit
+// ======================================================= book a visit
 /** POST a form to the API; errors come back like api() errors. */
 async function postApi(path, params = {}) {
   const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ""));
@@ -1212,27 +1215,17 @@ function visitFormHtml() {
   return `<div class="visit-body"><div class="pri-wait">${icon("loader", "spin")}<span>Loading free times…</span></div></div>`;
 }
 
-/** The buttons that send a saved request to the shop from the driver's own phone or email. */
+/**
+ * Sends the saved request straight to the shop: a text to its phone number or an
+ * email to its address, with the message already written. They open the driver's
+ * own messages / email app (sms:, mailto:), so CarCare+ never sends anything itself.
+ */
 function sendButtons(v) {
   const b = [];
-  if (v.shopEmail) b.push(`<a class="btn primary small" href="mailto:${encodeURIComponent(v.shopEmail)}?subject=${encodeURIComponent(v.subject)}&body=${encodeURIComponent(v.message)}">${icon("mail", "sm")}Email the shop</a>`);
-  if (v.shopPhone) {
-    b.push(`<a class="btn ${v.shopEmail ? "ghost" : "primary"} small" href="sms:${esc(v.shopPhone.replace(/[^\d+]/g, ""))}?&body=${encodeURIComponent(v.message)}">${icon("share", "sm")}Text the shop</a>`);
-    b.push(`<a class="btn ghost small" href="${esc(telHref(v.shopPhone))}">${icon("phone", "sm")}Call ${esc(v.shopPhone)}</a>`);
-  }
-  if (!v.shopEmail && !v.shopPhone) {
-    if (safeUrl(v.shopWebsite)) b.push(`<a class="btn primary small" target="_blank" rel="noopener" href="${esc(safeUrl(v.shopWebsite))}">${icon("globe", "sm")}Shop website</a>`);
-    if (v.shopLat !== undefined) b.push(`<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${v.shopLat},${v.shopLon}">${icon("nav", "sm")}Directions</a>`);
-  }
-  b.push(`<button type="button" class="btn ghost small v-copy">${icon("file", "sm")}Copy message</button>`);
-  if (!v.shopEmail && !v.shopPhone) b.push(`<span class="v-nocontact">This shop lists no phone or email. ${safeUrl(v.shopWebsite) ? "Copy the message and send it through their website." : "Copy the message, or show it at the shop in person."}</span>`);
+  if (v.shopPhone) b.push(`<a class="btn primary small" href="sms:${esc(v.shopPhone.replace(/[^\d+]/g, ""))}?&body=${encodeURIComponent(v.message)}">${icon("msg", "sm")}Send SMS</a>`);
+  if (v.shopEmail) b.push(`<a class="btn primary small" href="mailto:${encodeURIComponent(v.shopEmail)}?subject=${encodeURIComponent(v.subject)}&body=${encodeURIComponent(v.message)}">${icon("mail", "sm")}Send email</a>`);
+  if (v.shopPhone) b.push(`<a class="btn ghost small" href="${esc(telHref(v.shopPhone))}">${icon("phone", "sm")}Call</a>`);
   return b.join("");
-}
-function bindCopy(root, v) {
-  root.querySelectorAll(".v-copy").forEach((btn) => btn.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(v.message); toast("Message copied. Paste it into an email or text to the shop."); }
-    catch { toast("Could not copy. Open \"See the message\" and copy it by hand."); }
-  }));
 }
 
 async function loadVisitForm(card, x) {
@@ -1247,7 +1240,6 @@ async function loadVisitForm(card, x) {
     <div class="v-step"><span class="lbl">1 · Pick a day</span><div class="pick v-days" role="group" aria-label="Day">${
       r.days.map((d, i) => `<button type="button" class="pick-btn" data-day="${i}" aria-pressed="${i === 0}">${esc(d.label)}</button>`).join("")}</div></div>
     <div class="v-step"><span class="lbl">2 · Pick a time</span><div class="pick v-times" role="group" aria-label="Time"></div>
-      ${r.shop.phone || r.shop.email ? "" : `<div class="v-hint">${icon("alert", "sm")}This shop lists no phone or email. You can still save the request and take the message to them.</div>`}
       ${r.hoursKnown ? "" : `<div class="v-hint">${icon("clock", "sm")}This shop's hours aren't listed, so pick part of the day. The shop will confirm the exact time.</div>`}</div>
     <div class="v-step"><span class="lbl">3 · Your details</span>
       <div class="visit-grid">
@@ -1309,12 +1301,8 @@ function showVisitDone(body, v) {
   body.innerHTML = `<div class="v-done">
       <div class="v-done-head">${icon("check")}<div><b>Request ${esc(v.id)} saved</b>
         <div class="sub">${esc(v.shopTitle)} · ${esc(v.slotLabel)}</div></div></div>
-      <div class="lbl">Last step: send it to the shop so they can confirm</div>
       <div class="row-inline">${sendButtons(v)}</div>
-      <details class="v-msg"><summary>See the message</summary><pre>${esc(v.message)}</pre></details>
-      <div class="who">Request saved. Send the message to the shop from your phone or email.</div>
     </div>`;
-  bindCopy(body, v);
   body.querySelector(".v-done-head").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
@@ -1328,103 +1316,11 @@ function bindVisit(card, x) {
   });
 }
 
-// ================================================================ priority
-function getPosition() {
-  return new Promise((resolve, reject) => {
-    if (!("geolocation" in navigator)) { reject(Object.assign(new Error("Your browser cannot share its location."), { code: 0 })); return; }
-    navigator.geolocation.getCurrentPosition((p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
-      reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
-  });
-}
-/** Starts a phone call. On a phone this opens the dialer; the phone asks for the final tap. */
-function dial(phone) { window.location.href = telHref(phone); }
 
-function openPriority(html) {
-  $("priorityBox").innerHTML = html;
-  $("priorityPanel").hidden = false;
-  document.body.style.overflow = "hidden";
-  $("priorityBox").querySelector(".pri-close")?.focus();
-}
-function closePriority() { $("priorityPanel").hidden = true; document.body.style.overflow = ""; $("priorityBtn").focus(); }
-$("priorityPanel").addEventListener("click", (e) => { if (e.target === $("priorityPanel")) closePriority(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("priorityPanel").hidden) closePriority(); });
-
-function priorityShell(body) {
-  return `<div class="pri-head"><span class="pri-badge">Priority</span><h3 id="priorityTitle">Contacting the nearest shop</h3>
-      <button type="button" class="icon-btn pri-close" aria-label="Close">${icon("x")}</button></div>
-    ${body}
-    <a class="pri-911" href="tel:911">${icon("alert")}<span>Anyone hurt or in danger? <b>Call 911</b></span></a>`;
-}
-function bindPriorityClose() { $("priorityBox").querySelector(".pri-close").addEventListener("click", closePriority); }
-
-async function runPriority() {
-  openPriority(priorityShell(`<div class="pri-wait">${icon("loader", "spin")}<span>Finding the nearest open shop…</span></div>`));
-  bindPriorityClose();
-  let n = nearState.search;
-  if (!n) {
-    try {
-      n = nearState.search = { ...(await getPosition()), radius: 10 };
-      $("location").value = "";
-      renderNear("search");
-    } catch (e) {
-      openPriority(priorityShell(`<div class="notice error">${icon("alert")}<span>${e.code === 1
-        ? "Location access was denied, so CarCare+ cannot find the nearest shop. Allow location for this page, or type your city and press Find shops."
-        : "Could not get your location. Type your city and press Find shops."}</span></div>`));
-      bindPriorityClose();
-      return;
-    }
-  }
-  try {
-    const r = await api("priority", { lat: n.lat, lon: n.lon, q: problemQuery() });
-    renderPriority(r);
-    if (r.shops.length) dial(r.shops[0].phone);   // one tap: the call starts straight away
-  } catch (e) {
-    openPriority(priorityShell(`<div class="notice error">${icon("alert")}<span>${esc(e.message)}</span></div>`));
-    bindPriorityClose();
-  }
-}
-
-function renderPriority(r) {
-  const where = `https://www.google.com/maps?q=${r.near.lat.toFixed(5)},${r.near.lon.toFixed(5)}`;
-  const need = r.problem ? r.problem.label : "car trouble";
-  const smsBody = `I need help with my car (${need}). I am here: ${where}`;
-  const share = `<div class="pri-share"><a class="btn ghost small" href="sms:?&body=${encodeURIComponent(smsBody)}">${icon("share", "sm")}Text my location</a>
-      <button type="button" class="btn ghost small pri-copy">${icon("pin", "sm")}Copy my location</button></div>`;
-  if (!r.shops.length) {
-    openPriority(priorityShell(`<div class="notice warn">${icon("alert")}<span>${esc(r.message)}</span></div>${share}`));
-  } else {
-    const [first, ...others] = r.shops;
-    const line = (s) => `${km(s.distanceKm)} away · ${esc(s.availability)}`;
-    openPriority(priorityShell(`
-      ${r.problem ? `<div class="pri-for">For: <b>${esc(r.problem.label)}</b></div>` : ""}
-      <div class="pri-main">
-        <span class="pri-now"><span class="dot"></span>Calling now</span>
-        <h4>${esc(first.title)}</h4>
-        <div class="pri-meta">${line(first)}</div>
-        ${[first.address, first.city].filter(Boolean).length ? `<div class="pri-meta">${esc([first.address, first.city].filter(Boolean).join(", "))}</div>` : ""}
-        <div class="row-inline">
-          <a class="btn pri-call" href="${esc(telHref(first.phone))}">${icon("phone")}Call ${esc(first.phone)}</a>
-          <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${first.lat},${first.lon}">${icon("nav", "sm")}Directions</a>
-        </div>
-      </div>
-      ${others.length ? `<div class="pri-sub">If they don't answer</div>
-        ${others.map((s) => `<div class="pri-alt"><div><b>${esc(s.title)}</b><div class="pri-meta">${line(s)}</div></div>
-          <a class="btn ghost small" href="${esc(telHref(s.phone))}">${icon("phone", "sm")}Call</a></div>`).join("")}` : ""}
-      ${share}
-`));
-  }
-  bindPriorityClose();
-  $("priorityBox").querySelector(".pri-copy")?.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(where); toast("Location link copied."); }
-    catch { toast(where); }
-  });
-}
-$("priorityBtn").addEventListener("click", runPriority);
-
-$("nonPriorityBtn").addEventListener("click", () => {
-  if (!hasSomethingToSearch()) { askForProblem(", then press Non-priority."); return; }
+$("visitBtn").addEventListener("click", () => {
+  if (!hasSomethingToSearch()) { askForProblem(", then press Book a visit."); return; }
   urgency = "later";
-  sortMode = "best";                       // non-priority: the best shop for the job, not just the closest
+  sortMode = "best";                       // book a visit: the best shop for the job, not just the closest
   if (nearState.search && nearState.search.radius < 25) { nearState.search.radius = 25; renderNear("search"); }
   runSearch();
 });

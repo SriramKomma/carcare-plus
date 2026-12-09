@@ -58,11 +58,10 @@ import ca.carcareplus.visits.VisitBook;
  * GET /api/frequency     ?url=&word=
  * GET /api/history
  * GET /api/cities        cities that have pages (location suggestions)
- * GET /api/priority      ?vehicle=&lat=&lon=&q=   priority: nearest shops to call right now
  * GET /api/live          ?q=&location=&lat=&lon=&radius=   Google Places (needs GOOGLE_MAPS_API_KEY)
  * GET /api/scrape        ?urls=<shop URL> <shop URL> ...   live scraping of those shops' own websites;
  *                        answers one JSON object per line while it works (see liveScrape)
- * GET  /api/visit/slots  ?url=                    times to choose for a non-priority visit
+ * GET  /api/visit/slots  ?url=                    times to choose for a visit
  * POST /api/visit        url, slot, name, phone, email, note, q, vehicle   save a visit request
  * GET  /api/visits       ?ids=CC-1001,CC-1002     the driver's saved requests
  * POST /api/visit/cancel id=                       cancel one
@@ -121,6 +120,8 @@ public final class WebServer {
     static final int SCRAPES_AT_ONCE = 2;
     /** A live scrape should not keep the driver waiting long for one slow website. */
     static final java.time.Duration SCRAPE_TIMEOUT = java.time.Duration.ofSeconds(8);
+    /** A page shown while scraping is cut to this many characters (the top of the page is what shows). */
+    static final int SCRAPE_PAGE_CHARS = 300_000;
 
     /**
      * Where the server runs.
@@ -245,7 +246,6 @@ public final class WebServer {
         route(server, hosting, "/api/frequency", searchLock, api::frequency);
         route(server, hosting, "/api/history", searchLock, params -> api.history());
         route(server, hosting, "/api/cities", searchLock, params -> api.cities());
-        route(server, hosting, "/api/priority", searchLock, api::priority);
         route(server, hosting, "/api/live", null, api::live); // network call to Google; no shared state
         route(server, hosting, "/api/visit/slots", searchLock, api::visitSlots);
         route(server, hosting, "/api/visits", searchLock, api::visits);
@@ -423,6 +423,7 @@ public final class WebServer {
      * <pre>
      * {"type":"plan","shops":[{"url":..,"title":..,"website":..,"visit":true,"reason":""}, ...]}
      * {"type":"step","url":..,"text":"Reading https://joesauto.ca/robots.txt"}       (many)
+ * {"type":"page","url":..,"pageUrl":..,"html":..}   a downloaded page, shown while scraping
      * {"type":"done","url":..,"found":true,"phones":[..],"newPhones":[..],"source":..}  (one per shop)
      * {"type":"end"}
      * </pre>
@@ -498,6 +499,12 @@ public final class WebServer {
                     @Override
                     public void step(LiveContactCheck.Planned shop, String text) {
                         write.accept(event("step", "url", shop.shopUrl(), "text", text));
+                    }
+
+                    @Override
+                    public void page(LiveContactCheck.Planned shop, String pageUrl, String html) {
+                        String shown = html.length() > SCRAPE_PAGE_CHARS ? html.substring(0, SCRAPE_PAGE_CHARS) : html;
+                        write.accept(event("page", "url", shop.shopUrl(), "pageUrl", pageUrl, "html", shown));
                     }
 
                     @Override

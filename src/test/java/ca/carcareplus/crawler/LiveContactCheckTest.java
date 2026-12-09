@@ -87,11 +87,17 @@ class LiveContactCheckTest {
 
         Map<String, List<String>> steps = new ConcurrentHashMap<>();
         Map<String, Outcome> outcomes = new ConcurrentHashMap<>();
+        List<String> pagesShown = Collections.synchronizedList(new ArrayList<>());
         check.run(LiveContactCheck.plan(List.of(joe, blocked), List.of(joe.getUrl(), blocked.getUrl())),
                 new LiveContactCheck.Listener() {
                     @Override
                     public void step(Planned shop, String text) {
                         steps.computeIfAbsent(shop.shopUrl(), k -> Collections.synchronizedList(new ArrayList<>())).add(text);
+                    }
+
+                    @Override
+                    public void page(Planned shop, String pageUrl, String html) {
+                        pagesShown.add(pageUrl);
                     }
 
                     @Override
@@ -109,6 +115,9 @@ class LiveContactCheckTest {
         List<String> joeSteps = steps.get(joe.getUrl());
         assertTrue(joeSteps.get(0).startsWith("Reading https://joesauto.example/robots.txt"));
         assertTrue(joeSteps.stream().anyMatch(s -> s.startsWith("Downloading the contact page")));
+
+        assertEquals(List.of("https://joesauto.example/", "https://joesauto.example/contact"), pagesShown,
+                "every downloaded page is handed on, so the web page can show it; robots.txt is not a page");
 
         Outcome blockedOutcome = outcomes.get(blocked.getUrl());
         assertFalse(blockedOutcome.found());

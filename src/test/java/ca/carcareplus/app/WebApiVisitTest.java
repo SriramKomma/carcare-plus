@@ -24,7 +24,7 @@ import ca.carcareplus.storage.RawPageStore;
 import ca.carcareplus.visits.VisitBook;
 
 /**
- * Non-priority "Request a visit", on the INVENTED shops of src/test/resources/osm-priority.
+ * "Book a visit", on the INVENTED shops of src/test/resources/osm-priority.
  * The clock is Monday 2026-11-16, 10:30 Toronto time.
  */
 class WebApiVisitTest {

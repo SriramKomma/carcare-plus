@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
 
@@ -170,6 +171,14 @@ public final class ContactScraper {
      * "Downloading the homepage", ...), so the web page can show the visit live.
      */
     public Contact scrape(Site site, Consumer<String> progress) {
+        return scrape(site, progress, (url, html) -> { });
+    }
+
+    /**
+     * Same visit, also handing every downloaded page to pageSeen (its address and
+     * HTML), so the web page can show the website being scraped.
+     */
+    public Contact scrape(Site site, Consumer<String> progress, BiConsumer<String, String> pageSeen) {
         String checkedAt = Instant.now(clock).toString();
         String home = site.website();
         String origin = UrlNormalizer.originOf(home);
@@ -189,6 +198,7 @@ public final class ContactScraper {
         if (!homePage.isOk() || !homePage.isHtml()) {
             return nothing(site, checkedAt, "homepage: " + homePage.describe());
         }
+        pageSeen.accept(homePage.finalUrl(), homePage.body());
         Found fromHome = extract(homePage.body());
         progress.accept("Homepage: " + count(fromHome));
 
@@ -202,6 +212,7 @@ public final class ContactScraper {
                 progress.accept("Downloading the contact page " + contactUrl);
                 FetchResult contactPage = fetcher.fetch(contactUrl);
                 if (contactPage.isOk() && contactPage.isHtml()) {
+                    pageSeen.accept(contactPage.finalUrl(), contactPage.body());
                     fromContact = extract(contactPage.body());
                     progress.accept("Contact page: " + count(fromContact));
                 } else {
